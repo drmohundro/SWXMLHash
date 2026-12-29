@@ -78,6 +78,51 @@ struct LazyXMLParsingTests {
     }
 
     @Test
+    func shouldBeAbleToIndexASavedIndexerMoreThanOnce() {
+        let books = xml!["root"]["catalog"]["book"]
+        #expect(books[0].element?.attribute(by: "id")?.text == "bk101")
+        #expect(books[1].element?.attribute(by: "id")?.text == "bk102")
+        #expect(books[0]["author"].element?.text == "Gambardella, Matthew")
+        #expect(books.all.count == 3)
+    }
+
+    @Test
+    func shouldReturnTheSameElementWhenASavedIndexerIsReadAgain() {
+        let title = xml!["root"]["header"]["title"]
+        #expect(title.element?.text == "Test Title Header")
+        #expect(title.element?.text == "Test Title Header")
+        #expect(title.all.count == 1)
+    }
+
+    @Test
+    func shouldKeepBranchesOfASavedIndexerIndependent() {
+        let root = xml!["root"]
+        let header = root["header"]
+        let books = root["catalog"]["book"]
+        let second = books[1]
+        let third = books[2]
+
+        #expect(third["author"].element?.text == "Corets, Eva")
+        #expect(second["author"].element?.text == "Ralls, Kim")
+        #expect(header["title"].element?.text == "Test Title Header")
+        #expect(root.children.map { $0.element!.name } == ["header", "catalog"])
+    }
+
+    @Test
+    func shouldKeepTheElementNameWhenFilteringChildren() {
+        let filtered = xml!["root"]["catalog"].filterChildren { _, index in index == 0 }
+        #expect(filtered.element?.name == "catalog")
+        #expect(filtered.children.count == 1)
+    }
+
+    @Test
+    func shouldBeAbleToReadInvalidXMLMoreThanOnce() {
+        let title = XMLHash.lazy("<root><title>one</title><open>")["root"]["title"]
+        #expect(title.element?.text == "one")
+        #expect(title.element?.text == "one")
+    }
+
+    @Test
     func shouldBeAbleToParseElementGroups() {
         #expect(xml!["root"]["catalog"]["book"][1]["author"].element?.text == "Ralls, Kim")
     }

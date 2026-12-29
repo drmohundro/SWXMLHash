@@ -55,6 +55,7 @@ class LazyXMLParser: NSObject, SimpleXmlParser, XMLParserDelegate {
         root = XMLElement(name: rootElementName, options: root.options)
         parentStack.removeAll()
         parentStack.push(root)
+        elementStack.removeAll()
 
         self.ops = ops
         let parser = XMLParser(data: data!)

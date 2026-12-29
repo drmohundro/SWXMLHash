@@ -27,12 +27,12 @@ import Foundation
 
 /// Represents an indexed operation against a lazily parsed `XMLIndexer`
 public class IndexOp {
-    var index: Int
+    let index: Int
     let key: String
 
-    init(_ key: String) {
+    init(_ key: String, index: Int = -1) {
         self.key = key
-        index = -1
+        self.index = index
     }
 
     func toString() -> String {
@@ -47,12 +47,13 @@ public class IndexOp {
 /// Represents a collection of `IndexOp` instances. Provides a means of iterating them
 /// to find a match in a lazily parsed `XMLIndexer` instance.
 public class IndexOps {
-    var ops: [IndexOp] = []
+    let ops: [IndexOp]
 
     let parser: LazyXMLParser
 
-    init(parser: LazyXMLParser) {
+    init(parser: LazyXMLParser, ops: [IndexOp] = []) {
         self.parser = parser
+        self.ops = ops
     }
 
     func findElements() -> XMLIndexer {
@@ -65,7 +66,6 @@ public class IndexOps {
                 childIndex = childIndex[oper.index]
             }
         }
-        ops.removeAll(keepingCapacity: false)
         return childIndex
     }
 

@@ -183,9 +183,7 @@ public enum XMLIndexer {
     public func byKey(_ key: String) throws -> XMLIndexer {
         switch self {
         case .stream(let opStream):
-            let oper = IndexOp(key)
-            opStream.ops.append(oper)
-            return .stream(opStream)
+            return .stream(IndexOps(parser: opStream.parser, ops: opStream.ops + [IndexOp(key)]))
         case .element(let elem):
             let match = elem.xmlChildren.filter({
                 $0.name.compare(key, $0.caseInsensitive)
@@ -229,8 +227,9 @@ public enum XMLIndexer {
     public func byIndex(_ index: Int) throws -> XMLIndexer {
         switch self {
         case .stream(let opStream):
-            opStream.ops[opStream.ops.count - 1].index = index
-            return .stream(opStream)
+            var ops = opStream.ops
+            ops[ops.count - 1] = IndexOp(ops[ops.count - 1].key, index: index)
+            return .stream(IndexOps(parser: opStream.parser, ops: ops))
         case .list(let list):
             if index < list.count {
                 return .element(list[index])
